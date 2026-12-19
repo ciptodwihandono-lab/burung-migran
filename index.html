@@ -402,7 +402,7 @@ function datarLagi(){gl.useProgram(PG);gl.bindVertexArray(VAO0);gl.activeTexture
 // ubin satelit disusun menjadi satu tekstur dunia, kasar dulu lalu halus
 function ubinG(){const G=GLO;let ada=false;gl.activeTexture(gl.TEXTURE0);
  while(G.lihat.length<8&&G.q.length){const[z,x,y]=G.q.shift();G.lihat.push([z,x,y,ambil(0,z,x,y)])}
- G.lihat=G.lihat.filter(([z,x,y,o])=>{if(!o.ok){if(!o.im.complete)return true;ubin.delete(`0/${z}/${x}/${y}`);(G.gagal=G.gagal||[]).push([z,x,y]);return false}
+ G.lihat=G.lihat.filter(([z,x,y,o])=>{if(!o.im.complete)return true;if(!o.im.naturalWidth){ubin.delete(`0/${z}/${x}/${y}`);(G.gagal=G.gagal||[]).push([z,x,y]);return false}
   const n=G.TEX>>z;let s=o.im;if(n!==256){s=G.tmp||(G.tmp=document.createElement('canvas'));s.width=s.height=n;s.getContext('2d').drawImage(o.im,0,0,n,n)}
   gl.bindTexture(gl.TEXTURE_2D,G.tS);gl.texSubImage2D(gl.TEXTURE_2D,0,x*n,y*n,n,n,gl.RGBA,gl.UNSIGNED_BYTE,s);if(!G.mip)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);G.mip=true;G.unggah=performance.now();ada=true;return false});
  if(G.mip&&(performance.now()-G.unggah>400||!G.q.length&&!G.lihat.length)){gl.bindTexture(gl.TEXTURE_2D,G.tS);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);G.mip=false;ada=true}
