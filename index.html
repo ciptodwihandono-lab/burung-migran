@@ -375,7 +375,7 @@ const namaPeta=()=>gaya==='satelit'&&!(!globeOn&&Math.log2(V.k*360/256*dpr)>8.5)
 // Selama globeOn, gambar() melukis lapisan 2D-nya dan gambarSim() melukis bola serta partikel. V (pandangan peta datar) tidak diubah.
 let globeOn=false,GLO=null,modeG='D',PG2,PGT,UG={};
 const GX=lo=>(lo+180)/360*2048,GY=la=>(90-la)/180*1024,arahV=(lo,la)=>{const a=lo*RD,b=la*RD,c=Math.cos(b);return[c*Math.sin(a),Math.sin(b),c*Math.cos(a)]},arahP=p=>arahV(p[0],lintang(p[1]));
-function layoutGlobe(){const G=GLO;if(tajam){G.cx=W/2;G.cy=322;G.R=196;return}
+function layoutGlobe(){const G=GLO;if(tajam){G.cx=W/2;G.cy=332;G.R=196;return}
  const kc=kecil(),pendek=kc&&H<540,ki=kc?0:348,at=kc?(pendek?12:150):56,ba=kc?(pendek?20:136):26,w=Math.max(120,W-ki-(kc?0:16)),h=Math.max(120,H-at-ba);G.cx=ki+w/2;G.cy=at+h/2;G.R=Math.max(50,Math.min(w,h)*.48)}
 function rotGlobe(){const G=GLO,lo=G.lon*RD,la=G.lat*RD,sl=Math.sin(lo),cl=Math.cos(lo),sa=Math.sin(la),ca=Math.cos(la);G.m3.set([cl,0,-sl,-sa*sl,ca,-sa*cl,ca*sl,sa,ca*cl])}
 // arah di bola menjadi letak di layar; nilai ketiga negatif berarti di balik bola
@@ -389,9 +389,9 @@ function setGlobe(on){if(on&&!siapGlobe())return;globeOn=on;for(const k of KOTA)
 // tambalan rinci untuk Asia Timur sampai Australia, diminta saat globe diperbesar
 function mintaRinci(){const G=GLO;if(G.rinci)return;G.rinci=true;const n=G.TEX/256,z=G.TEX===4096?6:5,x0=z===6?47:23,y0=z===6?24:12;G.tP=G.buatT([G.TEX,G.TEX]);G.pa=[2**z/n,x0/n,y0/n];G.x0=x0;G.y0=y0;const a=[];for(let x=0;x<n;x++)for(let y=0;y<n;y++)a.push([z,x0+x,y0+y]);G.q=a.sort((p,q)=>Math.hypot(p[1]-x0-n/2,p[2]-y0-n/2)-Math.hypot(q[1]-x0-n/2,q[2]-y0-n/2))}
 // ---- putaran: lambat saat Asia dan Australia menghadap, cepat di sisi lain ----
-const ASIA=125,LAJUG=x=>1-.6*Math.cos((x-ASIA)*RD);
+const ASIA=125,LAJUG=x=>{const d=Math.abs(((x-ASIA+540)%360+360)%360-180),a=Math.max(0,Math.min(1,(d-35)/75));return .2+1.3*a*a*(3-2*a)};// pelan saat jalur terbang menghadap kamera, cepat di sisi lain
 function setPutarG(v){GLO.putar=v;$('gP').setAttribute('aria-pressed',v)}
-function putarSendiri(dt){const G=GLO;if(!G.putar||jari.size||!$('tip').hidden||performance.now()<(G.jeda||0))return;G.lon=((G.lon-dt*7*LAJUG(G.lon)/G.zoom+540)%360+360)%360-180;rotGlobe();kotor=true;kotaLama=true}
+function putarSendiri(dt){const G=GLO;if(!G.putar||jari.size||!$('tip').hidden||performance.now()<(G.jeda||0))return;G.lon=((G.lon-dt*7*(laju<5?.35:laju>20?1.4:1)*LAJUG(G.lon)/G.zoom+540)%360+360)%360-180;rotGlobe();kotor=true;kotaLama=true}
 function siapGlobe(){if(GLO)return true;if(!gl)return false;
  try{const TEX=gl.getParameter(gl.MAX_TEXTURE_SIZE)>=4096&&(!kecil()||(navigator.deviceMemory||4)>=4)?4096:2048;
   const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x},
@@ -473,7 +473,7 @@ function lapisG(){const G=GLO,g=gx;layoutGlobe();rotGlobe();cx.setTransform(1,0,
 function sasarG(){if(GLO.sasar)return;GLO.sasar=true;const m=bulanDari(hari),S=GLO.R*GLO.zoom*RD,f=besarT();if($('temuOn').checked)for(const[d,q]of GLO.T||[]){const p=bolaL(d);if(p[2]>.03)sasar.push({x:p[0],y:p[1],r:Math.max(5,UK[kTemu(q[1])]*f),j:5,q})}
  if($('padatOn').checked){const A=D.aves[m],G=sp.gm[m];for(let i=0;i<A.length;i+=2){const p=bolaL(arahV(...pusat(A[i]))),n=G.get(A[i])||0;if(p[2]>.03)sasar.push({x:p[0],y:p[1],r:Math.max(4,CELL*S/2),j:n?1:0,k:A[i],n,a:A[i+1]})}}}
 function kotaG(){kotaLama=false;const[m,u]=ruas(hari),o=[0,0],R=2.4,kz=GLO.R*GLO.zoom*RD*(tajam?1.6:1),A=[];
- for(const k of KOTA){k.j=0;const p=k.g=bolaL(k.d||(k.d=arahP(k.p)));if((jalurKota()||temuKotaOn())&&k.z<=kz&&p[2]>.25&&p[0]>6+sisa()&&p[0]+k.w<W&&p[1]>(tajam?150:8)&&p[1]<(tajam?485:H-8)&&!(tajam?p[0]<96&&p[1]>410:p[0]+k.w>W-116&&p[1]>H-132)){k.e.style.visibility='';A.push(k)}else nyalaKota(k,0)}
+ for(const k of KOTA){k.j=0;const p=k.g=bolaL(k.d||(k.d=arahP(k.p)));if((jalurKota()||temuKotaOn())&&k.z<=kz&&p[2]>.25&&p[0]>6+sisa()&&p[0]+k.w<W&&p[1]>(tajam?ATASV:8)&&p[1]<(tajam?538:H-8)&&!(!tajam&&p[0]+k.w>W-116&&p[1]>H-132)){k.e.style.visibility='';A.push(k)}else nyalaKota(k,0)}
  if(temuKotaOn())nilaiTemu(bulanDari(hari));
  if(A.length&&jalurKota())for(const s of dipilih){const S=siap(s);for(let i=0;i<NS;i+=3){letak(S,m,i,u,o);for(const k of A){const dx=o[0]-k.p[0],dy=o[1]-k.p[1];if(dx*dx+dy*dy<R*R)k.j++}}}
  pilihKota(A,'g',Math.max(1,NS/3*.006*dipilih.length*Math.min(1,(8/kz)**2)),Math.max(10,Math.min(26,GLO.R*GLO.zoom/18)))}
@@ -495,7 +495,7 @@ function pilihKota(A,L,min,banyak){const pil=[],coba=(k,n)=>{const p=k[L];if(pil
  if(temuKotaOn()){const n=pil.length+banyak;for(const k of[...A].sort((a,b)=>b.tm*b.b*(b.v?1.5:1)-a.tm*a.b*(a.v?1.5:1)))if(k.tm>0)coba(k,n)}
  const S=new Set(pil);for(const k of A)nyalaKota(k,S.has(k)?1:0,k[L])}
 function hitungKota(){if(globeOn)return kotaG();kotaLama=false;const on=jalurKota()||temuKotaOn(),[m,u]=ruas(hari),kz=V.k*(tajam?1.6:1),R=Math.max(1.6,Math.min(2.6,32/kz)),o=[0,0],A=[];
- for(const k of KOTA){k.j=0;k.l=layar(k.p);if(on&&k.z<=kz&&k.l[0]>6+sisa()&&k.l[0]+k.w<W&&k.l[1]>(tajam?150:8)&&k.l[1]<(tajam?485:H-8)&&!(tajam?k.l[0]<96&&k.l[1]>410:!cetak&&k.l[0]+k.w>W-116&&k.l[1]>H-132))A.push(k);else nyalaKota(k,0)}
+ for(const k of KOTA){k.j=0;k.l=layar(k.p);if(on&&k.z<=kz&&k.l[0]>6+sisa()&&k.l[0]+k.w<W&&k.l[1]>(tajam?ATASV:8)&&k.l[1]<(tajam?538:H-8)&&!(!tajam&&!cetak&&k.l[0]+k.w>W-116&&k.l[1]>H-132))A.push(k);else nyalaKota(k,0)}
  if(temuKotaOn())nilaiTemu(bulanDari(hari));
  if(A.length&&jalurKota())for(const s of dipilih){const S=siap(s);for(let i=0;i<NS;i+=3){letak(S,m,i,u,o);for(const k of A){const dx=o[0]-k.p[0],dy=o[1]-k.p[1];if(dx*dx+dy*dy<R*R)k.j++}}}
  pilihKota(A,'l',Math.max(1,NS/3*.006*dipilih.length*Math.min(1,(8/kz)**2)),Math.max(14,Math.min(36,W*H/42000)))}
@@ -506,7 +506,7 @@ const KELAS=[.05,.15,.3,.5,.75],RAMP=['rgba(34,62,110,.42)','rgba(38,84,150,.62)
 const kelas=f=>{let i=0;while(i<5&&f>=KELAS[i])i++;return i};
 let sp,dipilih=[],hari=AW[8],mode='K',putar=false,laju=12,W=0,H=0,dpr=1,V={x:0,y:0,k:5},sasar=[],kotor=true,bulanKini=-1;
 const cv=$('peta'),cx=cv.getContext('2d'),layar=p=>[(p[0]-V.x)*V.k+W/2,(p[1]-V.y)*V.k+H/2];
-let cetak=false,tajam=false;const DATAKU=[],kecil=()=>W<=820,sisa=()=>cetak||kecil()?0:332,kmin=()=>Math.max(tajam?H/309:cetak||kecil()?0:H/300,(W-sisa())/356);
+let cetak=false,tajam=false,ATASV=128;const DATAKU=[],kecil=()=>W<=820,sisa=()=>cetak||kecil()?0:332,kmin=()=>Math.max(tajam?H/309:cetak||kecil()?0:H/300,(W-sisa())/356);
 const muat=m=>{const b=m==='I'?[95,6.2,141,-11]:m==='D'?[-67,78,287,-56]:[92,66,160,-44],a=proj(b[0],b[1]),z=proj(b[2],b[3]),k1=kecil(),kiri=k1?0:332,atas=k1?125:20,bawah=k1?130:36,w=W-kiri-20,h=H-atas-bawah;
  V.k=Math.max(kmin(),Math.min(w/(z[0]-a[0]),h/(z[1]-a[1])));V.x=(a[0]+z[0])/2-kiri/2/V.k;V.y=(a[1]+z[1])/2-(atas-bawah)/2/V.k;batas();dasarKotor=true};
 function batas(){V.k=Math.min(20000,Math.max(kmin(),V.k));const a=W/2/V.k,b=H/2/V.k,j=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,v));V.x=j(V.x,-70+a-sisa()/V.k,290-a);V.y=j(V.y,-160+b,150-b)}
@@ -877,14 +877,18 @@ const hariPada=f=>{const a=R.jadwal,x=Math.max(0,Math.min(1,f))*(a.length-1),i=M
 // ---- kamera: zoom dan putaran menurut waktu. Semua gerak halus dan putaran genap, kecuali pada zoom masuk dan keluar ----
 const ZOOMV=()=>R.wilayah==='G'?1.9:R.wilayah==='K'?2.6:2,halusV=x=>x*x*x*(x*(6*x-15)+10);
 const skala=f=>ZOOMV()**({T:()=>0,M:()=>halusV(f),L:()=>1-halusV(f),B:()=>(1-Math.cos(2*Math.PI*f))/2}[R.gerak]());
-// dua putaran setahun; Asia menghadap kamera saat musim migrasi, sekitar April dan Oktober. Zoom masuk berakhir di Asia, zoom keluar mulai dari Asia
-function bujurV(f){const t=h=>{const i=R.jadwal.findIndex(x=>x>=h);return i/(R.jadwal.length-1)},p=(t(105)+t(280)-.5)/2,q=.08;let x=2*(f-p);if(R.gerak==='M'&&x>1)x=1+q*(1-Math.exp((1-x)/q));if(R.gerak==='L'&&x<0)x=-q*(1-Math.exp(x/q));const a=2*Math.PI*((x%1+1.5)%1-.5);return ASIA-(a-.62*Math.sin(a))/RD}
+// satu putaran per video, jadi lajunya mengikuti durasi; pelan selama jalur terbang menghadap kamera (musim migrasi), cepat di sisi lain.
+// Zoom masuk berakhir di Asia, zoom keluar mulai dari Asia
+const WG=(()=>{const o=[0];for(let i=0;i<3600;i++)o.push(o[i]+.1/LAJUG(ASIA-180+i/10+.05));return o})();
+const sudutV=w=>{let a=0,b=3600;while(b-a>1){const c=(a+b)>>1;if(WG[c]<=w)a=c;else b=c}return(a+(w-WG[a])/(WG[b]-WG[a]))/10-180},waktuS=s=>WG[Math.round((s+180)*10)];
+function bujurV(f){let a=-180,b=180,g=f;if(R.gerak==='M'){a=-90;b=20}else if(R.gerak==='L'){a=-20;b=90}else{const t=h=>R.jadwal.findIndex(x=>x>=h)/(R.jadwal.length-1);g=f-(t(105)+t(280))/2+.5;g-=Math.floor(g)}
+ return ASIA-sudutV(waktuS(a)+g*(waktuS(b)-waktuS(a)))}
 function kamera(f){const s=skala(f)*R.kali;if(globeOn){const G=GLO;G.zoom=Math.max(.6,Math.min(4,s));G.lon=(R.putarG?bujurV(f):ASIA)+R.dx;G.lat=Math.max(-80,Math.min(80,12-8*(s>1?1-1/s:0)+R.dy));rotGlobe();kotaLama=true;return}
  const b=R.pokok,k=b.k*s,a=1-b.k/Math.max(k,b.k),[ix,iy]=R.wilayah==='V'?[b.x,b.y]:proj(118,-1),x=b.x+(ix-b.x)*a+R.dx,y=b.y+(iy-b.y)*a+R.dy;const v={x,y,k};const l=V;V=v;batas();if(Math.abs(l.k-V.k)>1e-9||l.x!==V.x||l.y!==V.y){dasarKotor=true;gridKunci='';if(R.f%4===0)taruhKota()}}
 function ukurVideo(d){W=VW;H=VH;dpr=d;for(const c of[cv,sv,gv,rv]){c.width=Math.round(VW*d);c.height=Math.round(VH*d)}
  globeOn=R.wilayah==='G'&&siapGlobe();if(globeOn){layoutGlobe();rotGlobe()}
  if(R.wilayah==='V')V={x:R.v0.x,y:R.v0.y,k:R.v0.k};
- else{const b=R.wilayah==='I'?[94,30,142,-30]:[92,66,160,-44],a=proj(b[0],b[1]),z=proj(b[2],b[3]);V={x:(a[0]+z[0])/2,k:Math.min(VW/(z[0]-a[0]),440/(z[1]-a[1]))};V.y=(a[1]+z[1])/2+32/V.k}
+ else{const b=R.wilayah==='I'?[94,30,142,-30]:[92,66,160,-44],a=proj(b[0],b[1]),z=proj(b[2],b[3]);V={x:(a[0]+z[0])/2,k:Math.min(VW/(z[0]-a[0]),424/(z[1]-a[1]))};V.y=(a[1]+z[1])/2-12/V.k}
  R.pokok={...V};kamera(R.t/R.durasi);batas();dasarKotor=true;gridKunci='';for(const k of KOTA){k.v=0;k.av=0}}
 function tulisV(t,x,y,u,tebal,warna,gaya=''){rx.font=`${gaya} ${tebal} ${u}px ${HURUF}`;rx.lineWidth=Math.max(2,u*.17);rx.strokeStyle='rgba(4,7,18,.78)';rx.strokeText(t,x,y);rx.fillStyle=warna;rx.fillText(t,x,y)}
 function sumberV(){const o=['GBIF, termasuk eBird'];if($('lacakOn').checked&&sp.burung.length&&dipilih.length===1)o.push('Movebank');if($('awcOn').checked)o.push('Asian Waterbird Census');return[`Data: ${o.join(', ')}`,`Peta: ${namaPeta()}`]}
@@ -896,17 +900,21 @@ function lukisVideo(t){
  rx.setTransform(dpr,0,0,dpr,0,0);rx.textBaseline='alphabetic';rx.textAlign='left';rx.lineJoin='round';
  if(R.f++%18===0)hitungKota();
  rx.font=`400 10.5px ${HURUF}`;
- for(const k of KOTA){const p=globeOn?k.g:layar(k.p).slice(),muat=(!globeOn||p[2]>.2)&&p[1]>150&&p[1]<485&&!(p[0]<96&&p[1]>410)&&p[0]+rx.measureText(k.n).width<VW-14;k.av=Math.max(0,Math.min(1,(k.av||0)+(k.v&&muat?.06:-.06)));if(!k.av)continue;
+ for(const k of KOTA){const p=globeOn?k.g:layar(k.p).slice(),muat=(!globeOn||p[2]>.2)&&p[1]>ATASV&&p[1]<538&&p[0]+rx.measureText(k.n).width<VW-14;k.av=Math.max(0,Math.min(1,(k.av||0)+(k.v&&muat?.06:-.06)));if(!k.av)continue;
   rx.globalAlpha=k.av;rx.beginPath();rx.arc(p[0],p[1],2.6,0,7);rx.strokeStyle='#fff';rx.lineWidth=1.2;rx.stroke();rx.strokeStyle='rgba(0,0,0,.6)';rx.lineWidth=2.4;rx.strokeText(k.n,p[0]+6,p[1]+3.6);rx.fillStyle='#fff';rx.fillText(k.n,p[0]+6,p[1]+3.6)}
  rx.globalAlpha=1;
- let y=92;const x=20,banyak=dipilih.length>1;
- tulisV(banyak?'Burung migran':sp.nama,x,y,26,700,'#fff');if(!banyak){y+=18;tulisV(sp.latin,x,y,13,400,'#E8ECF6','italic')}
- const ket=[];if($('simOn').checked)for(const s of dipilih.slice(0,5))ket.push([s.warna,banyak?`${s.nama}, simulasi`:'Lintasan simulasi']);
+ // nama dan keterangan di pita atas, cincin bulan dan sumber di pita bawah; peta bersih di antaranya
+ let y=60;const x=20,banyak=dipilih.length>1,ket=[];if($('simOn').checked)for(const s of dipilih.slice(0,5))ket.push([s.warna,banyak?`${s.nama}, simulasi`:'Lintasan simulasi']);
  if($('lacakOn').checked&&sp.burung.length&&!banyak)ket.push(['#fff','Burung berpelacak']);if($('temuOn').checked)ket.push(['#8CF3FF','Catatan pengamat']);if($('awcOn').checked)ket.push([RAWC[2],'Hitungan AWC']);
- y+=19;let kx=x;rx.font=`400 10px ${HURUF}`;for(const[w,n]of ket){const l=rx.measureText(n).width+22;if(kx+l>VW-12&&kx>x){kx=x;y+=15}rx.beginPath();rx.arc(kx+3.5,y-3.5,3,0,7);rx.fillStyle=w;rx.fill();tulisV(n,kx+10,y,10,400,'#E8ECF6');kx+=l}
- const h=Math.floor(hari),m=bulanDari(h),cX=53,cY=456;rx.fillStyle='rgba(7,10,19,.6)';rx.beginPath();rx.arc(cX,cY,33,0,7);rx.fill();cincin(rx,cX,cY,33);
+ rx.font=`400 10px ${HURUF}`;let ky=y+(banyak?19:37),kx=x;const letak=ket.map(([w,n])=>{const l=rx.measureText(n).width+22;if(kx+l>VW-12&&kx>x){kx=x;ky+=15}const o=[w,n,kx,ky];kx+=l;return o});
+ ATASV=ky+26;pitaV(0,ky+8,ky+34);pitaV(VH,538,512);
+ tulisV(banyak?'Burung migran':sp.nama,x,y,26,700,'#fff');if(!banyak)tulisV(sp.latin,x,y+18,13,400,'#E8ECF6','italic');
+ for(const[w,n,a,b]of letak){rx.beginPath();rx.arc(a+3.5,b-3.5,3,0,7);rx.fillStyle=w;rx.fill();tulisV(n,a+10,b,10,400,'#E8ECF6')}
+ const h=Math.floor(hari),m=bulanDari(h),cX=53,cY=585;cincin(rx,cX,cY,33);
  rx.textAlign='center';tulisV(h-AW[m]+1,cX,cY+3,15,700,'#fff');tulisV(BL[m].slice(0,3).replace('Agu','Agt'),cX,cY+12,8.5,600,'#fff');rx.textAlign='left';
- sumberV().forEach((s,i)=>tulisV(s,x,508+i*10,7.5,500,'#E8ECF6'))}
+ sumberV().forEach((s,i)=>tulisV(s,102,cY-2+i*11,8,500,'#E8ECF6'))}
+// pita gelap dari tepi a, pekat sampai b lalu memudar sampai c
+function pitaV(a,b,c){const g=rx.createLinearGradient(0,a,0,c);g.addColorStop(0,'rgba(5,8,15,.94)');g.addColorStop((b-a)/(c-a),'rgba(5,8,15,.8)');g.addColorStop(1,'rgba(5,8,15,0)');rx.fillStyle=g;rx.fillRect(0,Math.min(a,c),VW,Math.abs(c-a))}
 
 // ---- pembungkus MP4: satu jalur H.264, tabel di depan supaya langsung bisa diputar ----
 const gabung=a=>{const o=new Uint8Array(a.reduce((n,b)=>n+b.length,0));let i=0;for(const b of a){o.set(b,i);i+=b.length}return o},b32=(...a)=>{const d=new DataView(new ArrayBuffer(a.length*4));a.forEach((v,i)=>v<0?d.setInt32(i*4,v):d.setUint32(i*4,v));return new Uint8Array(d.buffer)},b16=(...a)=>Uint8Array.from(a.flatMap(v=>[v>>8&255,v&255])),hrf=s=>Uint8Array.from(s,c=>c.charCodeAt(0)),kotakM=(n,...a)=>{const i=gabung(a);return gabung([b32(i.length+8),hrf(n),i])};
