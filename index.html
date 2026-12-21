@@ -402,7 +402,8 @@ function aturGlobe(m){modeG=m;setPutarG(m!=='I'&&!TENANG.matches);layoutGlobe();
 function tandaW(){const m=globeOn?modeG:mode;$('vG').setAttribute('aria-pressed',globeOn);$('vI').setAttribute('aria-pressed',m==='I');$('vD').setAttribute('aria-pressed',!globeOn&&m==='D')}
 function setGlobe(on){if(on&&!siapGlobe())return;globeOn=on;for(const k of KOTA){k.v=0;k.mati=-1e3;k.e.className='';k.e.style.visibility=''}tipTutup();dasarKotor=kotor=true;gridKunci='';$('ketGrid').classList.toggle('bola',on);$('putarG').hidden=!on;if(on){if(!GLO.pernah){GLO.pernah=true;aturGlobe('D')}if(kecil()){$('sisi').classList.remove('buka');$('bukaLapis').setAttribute('aria-expanded','false')}}tandaW();hitungKota()}
 // tambalan rinci untuk Asia Timur sampai Australia, diminta saat globe diperbesar
-function mintaRinci(){const G=GLO;if(G.rinci)return;G.rinci=true;const n=G.TEX/256,z=G.TEX===4096?6:5,x0=z===6?47:23,y0=z===6?24:12;G.tP=G.buatT([G.TEX,G.TEX]);G.pa=[2**z/n,x0/n,y0/n];G.x0=x0;G.y0=y0;const a=[];for(let x=0;x<n;x++)for(let y=0;y<n;y++)a.push([z,x0+x,y0+y]);G.q=a.sort((p,q)=>Math.hypot(p[1]-x0-n/2,p[2]-y0-n/2)-Math.hypot(q[1]-x0-n/2,q[2]-y0-n/2))}
+function antrianRinci(G){const n=G.TEX/256,a=[];for(let x=0;x<n;x++)for(let y=0;y<n;y++)a.push([G.z,G.x0+x,G.y0+y]);return a.sort((p,q)=>Math.hypot(p[1]-G.x0-n/2,p[2]-G.y0-n/2)-Math.hypot(q[1]-G.x0-n/2,q[2]-G.y0-n/2))}
+function mintaRinci(){const G=GLO;if(G.rinci)return;G.rinci=true;const n=G.TEX/256,z=G.TEX===4096?6:5,x0=z===6?47:23,y0=z===6?24:12;G.tP=G.buatT([G.TEX,G.TEX]);G.pa=[2**z/n,x0/n,y0/n];G.x0=x0;G.y0=y0;G.z=z;G.q=antrianRinci(G)}
 // ---- putaran: lambat saat Asia dan Australia menghadap, cepat di sisi lain ----
 const ASIA=125,LAJUG=x=>{const d=Math.abs(((x-ASIA+540)%360+360)%360-180),a=Math.max(0,Math.min(1,(d-35)/75));return .2+1.3*a*a*(3-2*a)};// pelan saat jalur terbang menghadap kamera, cepat di sisi lain
 function setPutarG(v){GLO.putar=v;$('gP').setAttribute('aria-pressed',v)}
@@ -443,10 +444,11 @@ precision highp float;in float R;uniform float dp;out vec4 o;void main(){float d
 function datarLagi(){gl.useProgram(PG);gl.bindVertexArray(VAO0);gl.activeTexture(gl.TEXTURE0)}
 // dua bulan yang sedang dicampur dipasang sebagai tekstur
 function bumiG(){const B=bumi(),L=GLO.bl;if(!B)return null;const p=m=>{let o=L.find(o=>o.m===m);if(!o){o=L.find(o=>!B.slice(0,2).includes(o.m))||L[0];o.m=m;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,o.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,BM.b.get(m));gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}return o.t};return[p(B[0]),p(B[1]),B[2]]}
-function ubinG(){const G=GLO;let ada=false;gl.activeTexture(gl.TEXTURE0);
- while(G.lihat.length<8&&G.q.length){const[z,x,y]=G.q.shift();G.lihat.push([z,x,y,ambil(2,z,x,y)])}
- G.lihat=G.lihat.filter(([z,x,y,o])=>{if(!o.im.complete)return true;if(!o.im.naturalWidth){ubin.delete(`2/${z}/${x}/${y}`);(G.gagal=G.gagal||[]).push([z,x,y]);return false}
-  gl.bindTexture(gl.TEXTURE_2D,G.tP);gl.texSubImage2D(gl.TEXTURE_2D,0,(x-G.x0)*256,(y-G.y0)*256,256,256,gl.RGBA,gl.UNSIGNED_BYTE,o.im);if(!G.mip)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);G.mip=true;G.unggah=performance.now();ada=true;return false});
+function ubinG(){const G=GLO;let ada=false;gl.activeTexture(gl.TEXTURE0);const sat=gaya==='satelit',j0=sat?2:0;
+ while(G.lihat.length<8&&G.q.length){const[z,x,y]=G.q.shift();G.lihat.push([z,x,y,ambil(j0,z,x,y),sat?null:ambil(1,z,x,y)])}
+ G.lihat=G.lihat.filter(([z,x,y,o,h])=>{if(!o.im.complete||h&&!h.im.complete)return true;if(!o.im.naturalWidth){ubin.delete(`${j0}/${z}/${x}/${y}`);(G.gagal=G.gagal||[]).push([z,x,y]);return false}
+  let src=o.im;if(h&&h.im.naturalWidth){if(!G.gT){const c=document.createElement('canvas');c.width=c.height=256;G.gT=c.getContext('2d')}const g=G.gT;g.globalCompositeOperation='source-over';g.globalAlpha=1;g.drawImage(o.im,0,0);g.globalCompositeOperation='multiply';g.globalAlpha=.6;g.drawImage(h.im,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;src=g.canvas}
+  gl.bindTexture(gl.TEXTURE_2D,G.tP);gl.texSubImage2D(gl.TEXTURE_2D,0,(x-G.x0)*256,(y-G.y0)*256,256,256,gl.RGBA,gl.UNSIGNED_BYTE,src);if(!G.mip)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);G.mip=true;G.unggah=performance.now();ada=true;return false});
  if(G.mip&&(performance.now()-G.unggah>400||!G.q.length&&!G.lihat.length)){gl.bindTexture(gl.TEXTURE_2D,G.tP);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);G.mip=false;ada=true}
  return ada}
 // cadangan tanpa internet: garis pantai dan atlas Indonesia
@@ -462,7 +464,7 @@ function gambarGlobe(t){const G=GLO,m=bulanDari(hari),C=[(G.cx-W/2)*dpr,(G.cy-H/
  if(G.dasar!==(AT.cv?2:1)){G.dasar=AT.cv?2:1;unggah(G.tB,dasarG())}
  const kO=[$('padatOn').checked&&sp.slug,$('padatOn').checked&&m].join();if(kO!==G.kunciO){G.kunciO=kO;unggah(G.tO,padatG(m))}
  gl.viewport(0,0,sv.width,sv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(G.pS);
- [G.tB,G.tO,BG?BG[0]:G.tB,BG?BG[1]:G.tB,G.tP||G.tB].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);gl.uniform1i(G.US[['uB','uO','uA','uN','uP'][i]],i)});gl.uniform4f(G.US.uM,BG?BG[2]:0,BG?1:0,G.rinci?Math.max(0,Math.min(1,(rapat-13)/12)):0,0);gl.uniform3f(G.US.uQ,...(G.pa||[1,0,0]));gl.activeTexture(gl.TEXTURE0);
+ const satB=gaya==='satelit';[G.tB,G.tO,BG?BG[0]:G.tB,BG?BG[1]:G.tB,G.tP||G.tB].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);gl.uniform1i(G.US[['uB','uO','uA','uN','uP'][i]],i)});gl.uniform4f(G.US.uM,BG?BG[2]:0,(satB&&BG)?1:0,G.rinci?Math.max(0,Math.min(1,(rapat-13)/12)):0,0);gl.uniform3f(G.US.uQ,...(G.pa||[1,0,0]));gl.activeTexture(gl.TEXTURE0);
  gl.uniform2f(G.US.uR,sv.width,sv.height);gl.uniform3f(G.US.uC,G.cx*dpr,G.cy*dpr,C[2]);gl.uniformMatrix3fv(G.US.GM,false,G.m3);gl.bindVertexArray(G.vS);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
  if($('temuOn').checked){const k=[masa(m),temuIsi()===PT?'*':sp.slug].join();if(k!==G.kunciT){G.kunciT=k;G.T=kumpul(m,false).map(q=>[arahV(...q[4]),q]);const a=new Float32Array(G.T.length*4);G.T.forEach(([d,q],i)=>a.set([...d,UK[kTemu(q[1])]],i*4));gl.bindBuffer(gl.ARRAY_BUFFER,G.bT);gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW)}
   gl.useProgram(PGT);gl.bindVertexArray(G.vT);gl.uniform3f(G.UT.GB,...C);gl.uniformMatrix3fv(G.UT.GM,true,G.m3);gl.uniform2f(G.UT.L,sv.width,sv.height);gl.uniform1f(G.UT.r,besarT()*dpr);gl.uniform1f(G.UT.dp,dpr);gl.drawArrays(gl.POINTS,0,G.T.length)}
@@ -707,7 +709,7 @@ $('gridOn').onchange=$('gridI').onchange=()=>{kotor=true};$('gridS').onclick=e=>
 $('temuR').innerHTML=UK.map((r,i)=>`<span><b style="width:${2*r+1}px;height:${2*r+1}px"></b>${['1','10','100','1 rb','10 rb'][i]}</span>`).join('');$('awcS').onclick=e=>{const b=e.target.closest('button');if(b){awcSemua=!!b.dataset.a;tipTutup();awc()}};$('awcY').onclick=e=>{const b=e.target.closest('button');if(!b)return;awcTahun=+b.dataset.t;tipTutup();awc();$('awcY').children[awcTahun+1].focus()};
 $('awcR').innerHTML=RAWC.map((c,i)=>`<span style="text-align:left"><i style="background:${c}"></i>${['1','10','100','1 rb','10 rb'][i]}</span>`).join('');
 $('bandingOn').onchange=()=>{if(!$('bandingOn').checked)dipilih=[sp];segar()};
-const setGaya=g=>{gaya=g;for(const b of $('dasarPilih').children)b.setAttribute('aria-pressed',b.dataset.d===g);dasarKotor=kotor=true};$('dasarPilih').onclick=e=>{if(e.target.dataset.d){setGaya(e.target.dataset.d);if(globeOn)setGlobe(false)}};
+const setGaya=g=>{gaya=g;for(const b of $('dasarPilih').children)b.setAttribute('aria-pressed',b.dataset.d===g);dasarKotor=kotor=true;if(GLO?.rinci){GLO.q=antrianRinci(GLO);GLO.lihat=[]}};$('dasarPilih').onclick=e=>{if(e.target.dataset.d)setGaya(e.target.dataset.d)};
 const setLaju=v=>{laju=+v;for(const b of $('laju').children)b.setAttribute('aria-pressed',+b.dataset.v===laju)};// mode lambat tidak mempercepat masa sepi, kecuali tombolnya dinyalakan lagi
 $('laju').onclick=e=>{const v=+e.target.dataset.v;if(!v||v===laju)return;if(v<5||laju<5)$('sepi').setAttribute('aria-pressed',v>=5);setLaju(v)};
 $('sepi').onclick=()=>$('sepi').setAttribute('aria-pressed',$('sepi').getAttribute('aria-pressed')!=='true');
