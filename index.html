@@ -932,7 +932,8 @@ function sumberV(){const n=new Map,o=['GBIF, termasuk eBird'];for(const s of dip
  kSumberV=k;return bSumberV=B}
 // melukis gambar pada saat t detik
 function lukisVideo(t){
- hari=hariPada(t/R.durasi);kamera(t/R.durasi);gambar();rx.setTransform(1,0,0,1,0,0);rx.drawImage(cv,0,0);
+ if(R.jalan){hari=hariPada(t/R.durasi);kamera(t/R.durasi)}
+ gambar();rx.setTransform(1,0,0,1,0,0);rx.drawImage(cv,0,0);
  if(gl&&($('simOn').checked||globeOn)){gambarSim(t*1000);rx.drawImage(sv,0,0)}
  if($('gridOn').checked||globeOn)rx.drawImage(gv,0,0);
  rx.setTransform(dpr,0,0,dpr,0,0);rx.textBaseline='alphabetic';rx.textAlign='left';rx.lineJoin='round';
@@ -1012,7 +1013,7 @@ addEventListener('resize',()=>{if(R.buka&&!R.jalan)pratinjauV()});addEventListen
 new ResizeObserver(()=>ukur()).observe($('kotak'));
 let lalu=0,kt=0,cepat=1;requestAnimationFrame(function f(t){const dt=Math.min(.1,(t-lalu)/1000);lalu=t;
  if(globeOn&&!R.buka&&!K.buka)putarSendiri(dt);
- if(R.buka){if(!R.jalan){R.t=(R.t+dt)%R.durasi;lukisVideo(R.t)}requestAnimationFrame(f);return}
+ if(R.buka){if(!R.jalan){const[m]=ruas(hari),sepi=$('sepi').getAttribute('aria-pressed')==='true'&&Math.max(...dipilih.map(s=>siap(s).arus[m]))<.2;cepat+=((sepi?3:1)-cepat)*Math.min(1,dt*4);hari=(hari+dt*laju*cepat)%365;kamera(hari/365);R.t+=dt;lukisVideo(R.t)}requestAnimationFrame(f);return}
  if(K.buka){if(kotor&&!K.ekspor){if(dasarKotor)K.ulang=true;if(!K.ulang||t-kt>90){if(K.ulang)kt=t;kotor=false;pratinjau();dasarKotor=false}}requestAnimationFrame(f);return}
  if(putar){const[m]=ruas(hari),sepi=$('sepi').getAttribute('aria-pressed')==='true'&&Math.max(...dipilih.map(s=>siap(s).arus[m]))<.2;cepat+=((sepi?3:1)-cepat)*Math.min(1,dt*4);hari+=dt*laju*cepat;if(hari>=365)hari-=365;waktu();}if(t-kt>(putar?300:120)&&(putar||kotaLama)){kt=t;hitungKota()}
  const ulang=kotor||$('simOn').checked&&!TENANG.matches;if(W){if(kotor){kotor=false;gambar()}if(ulang)gambarSim(t)}requestAnimationFrame(f)});
