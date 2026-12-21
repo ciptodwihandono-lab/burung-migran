@@ -920,7 +920,7 @@ function tulisV(t,x,y,u,tebal,warna,gaya=''){rx.font=`${gaya} ${tebal} ${u}px ${
 // sumber data yang dipakai burung terpilih, dilipat selebar pita bawah
 let kSumberV='',bSumberV=[];
 function sumberV(){const n=new Map,o=['GBIF, termasuk eBird'];for(const s of dipilih)for(const q of s.singgah||[])for(const j of D.pustaka[q[5]][2].split(' dan '))n.set(j,(n.get(j)||0)+1)
- if(n.has('Movebank')||$('lacakOn').checked&&sp.burung.length&&dipilih.length===1)o.push('Movebank');if($('awcOn').checked)o.push('Asian Waterbird Census');
+ if(n.has('Movebank')||$('lacakOn').checked&&sp.burung.length&&dipilih.length===1)o.push('EAAF');if($('awcOn').checked)o.push('Asian Waterbird Census');
  const A=[['Data: ',o],['Peta: ',[namaPeta()]]],k=JSON.stringify(A);if(k===kSumberV)return bSumberV;rx.font=`500 6.5px ${HURUF}`;const B=[];
  for(const[j,d]of A){let b=j;d.forEach((s,i)=>{const t=s+(i<d.length-1?', ':'');if(b!==j&&rx.measureText(b+t.trimEnd()).width>VW-102-24){B.push(b.trimEnd());b=''}b+=t});if(d.length)B.push(b)}
  kSumberV=k;return bSumberV=B}
