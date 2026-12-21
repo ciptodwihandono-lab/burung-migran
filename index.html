@@ -914,11 +914,11 @@ function ukurVideo(d){W=VW;H=VH;dpr=d;for(const c of[cv,sv,gv,rv]){c.width=Math.
  else{const b=R.wilayah==='I'?[94,30,142,-30]:[92,66,160,-44],a=proj(b[0],b[1]),z=proj(b[2],b[3]);V={x:(a[0]+z[0])/2,k:Math.min(VW/(z[0]-a[0]),424/(z[1]-a[1]))};V.y=(a[1]+z[1])/2-12/V.k}
  R.pokok={...V};kamera(R.t/R.durasi);batas();dasarKotor=true;gridKunci='';for(const k of KOTA){k.v=0;k.av=0}}
 function tulisV(t,x,y,u,tebal,warna,gaya=''){rx.font=`${gaya} ${tebal} ${u}px ${HURUF}`;rx.lineWidth=Math.max(u<7?1.4:2,u*.17);rx.strokeStyle='rgba(4,7,18,.78)';rx.strokeText(t,x,y);rx.fillStyle=warna;rx.fillText(t,x,y)}
-// sumber yang dipakai burung terpilih: laporan dan jurnal dari tempat singgahnya, terbanyak dulu, dilipat selebar pita bawah
+// sumber data yang dipakai burung terpilih, dilipat selebar pita bawah
 let kSumberV='',bSumberV=[];
 function sumberV(){const n=new Map,o=['GBIF, termasuk eBird'];for(const s of dipilih)for(const q of s.singgah||[])for(const j of D.pustaka[q[5]][2].split(' dan '))n.set(j,(n.get(j)||0)+1)
- const lap=[...n].sort((a,b)=>b[1]-a[1]).map(a=>a[0]).filter(j=>j!=='Movebank');if(n.has('Movebank')||$('lacakOn').checked&&sp.burung.length&&dipilih.length===1)o.push('Movebank');if($('awcOn').checked)o.push('Asian Waterbird Census');
- const A=[['Data: ',o],['Laporan: ',lap],['Peta: ',[namaPeta()]]],k=JSON.stringify(A);if(k===kSumberV)return bSumberV;rx.font=`500 6.5px ${HURUF}`;const B=[];
+ if(n.has('Movebank')||$('lacakOn').checked&&sp.burung.length&&dipilih.length===1)o.push('Movebank');if($('awcOn').checked)o.push('Asian Waterbird Census');
+ const A=[['Data: ',o],['Peta: ',[namaPeta()]]],k=JSON.stringify(A);if(k===kSumberV)return bSumberV;rx.font=`500 6.5px ${HURUF}`;const B=[];
  for(const[j,d]of A){let b=j;d.forEach((s,i)=>{const t=s+(i<d.length-1?', ':'');if(b!==j&&rx.measureText(b+t.trimEnd()).width>VW-102-24){B.push(b.trimEnd());b=''}b+=t});if(d.length)B.push(b)}
  kSumberV=k;return bSumberV=B}
 // melukis gambar pada saat t detik
