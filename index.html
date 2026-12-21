@@ -905,7 +905,9 @@ const rv=$('videoCv'),rx=rv.getContext('2d',{alpha:false});
 function jadwal(){const o=[],lewati=$('sepi').getAttribute('aria-pressed')==='true';let h=0,c=1;while(h<365){o.push(h);const m=ruas(h)[0],sepi=lewati&&Math.max(...dipilih.map(s=>siap(s).arus[m]))<.2;c+=((sepi?3:1)-c)/15;h+=.2*c}R.jadwal=o}
 // ---- kamera: zoom dan putaran menurut waktu. Semua gerak halus dan putaran genap, kecuali pada zoom masuk dan keluar ----
 const ZOOMV=()=>R.wilayah==='G'?1.9:R.wilayah==='K'?2.6:2,halusV=x=>x*x*x*(x*(6*x-15)+10);
-const hariPada=f=>{const a=R.jadwal,g=R.lambat?halusV(f):f,x=Math.max(0,Math.min(1,g))*(a.length-1),i=Math.floor(x),n=a[i+1]??a[i];return Math.min(364.99,a[i]+(n-a[i])*(x-i))};
+// easing hanya dipakai saat durasi sama dengan opsi biasa (30 detik): itu satu-satunya cara membuatnya terasa lebih pelan.
+// Untuk durasi lebih panjang (60/90 detik), pacing dibuat rata (linear) saja: durasinya sendiri sudah membuat laju hari/detik lebih pelan secara global, tanpa bagian tengah yang jadi cepat.
+const hariPada=f=>{const a=R.jadwal,g=(R.lambat&&R.durasi===30)?halusV(f):f,x=Math.max(0,Math.min(1,g))*(a.length-1),i=Math.floor(x),n=a[i+1]??a[i];return Math.min(364.99,a[i]+(n-a[i])*(x-i))};
 const skala=f=>ZOOMV()**({T:()=>0,M:()=>halusV(f),L:()=>1-halusV(f),B:()=>(1-Math.cos(2*Math.PI*f))/2}[R.gerak]());
 // satu putaran per video, jadi lajunya mengikuti durasi; pelan selama jalur terbang menghadap kamera (musim migrasi), cepat di sisi lain.
 // Zoom masuk berakhir di Asia, zoom keluar mulai dari Asia
