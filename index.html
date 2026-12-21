@@ -407,7 +407,9 @@ function mintaRinci(){const G=GLO;if(G.rinci)return;G.rinci=true;const n=G.TEX/2
 // ---- putaran: lambat saat Asia dan Australia menghadap, cepat di sisi lain ----
 const ASIA=125,LAJUG=x=>{const d=Math.abs(((x-ASIA+540)%360+360)%360-180),a=Math.max(0,Math.min(1,(d-45)/65));return .05+1.75*a*a*(3-2*a)};// pelan (hampir berhenti) saat jalur terbang menghadap kamera, cepat di sisi lain
 function setPutarG(v){GLO.putar=v;$('gP').setAttribute('aria-pressed',v)}
-function putarSendiri(dt){const G=GLO;if(!G.putar||jari.size||!$('tip').hidden||performance.now()<(G.jeda||0))return;G.lon=((G.lon-dt*5*(laju<5?.35:laju>20?1.4:1)*LAJUG(G.lon)/G.zoom+540)%360+360)%360-180;rotGlobe();kotor=true;kotaLama=true}
+// ayun pelan bolak-balik di sekitar jalur terbang (ASIA), tidak pernah berputar penuh ke sisi kosong
+function putarSendiri(dt){const G=GLO,AMPLG=40,d=((G.lon-ASIA+540)%360+360)%360-180;G.ar=G.ar||-1;if(d>=AMPLG)G.ar=-1;else if(d<=-AMPLG)G.ar=1;
+ if(!G.putar||jari.size||!$('tip').hidden||performance.now()<(G.jeda||0))return;G.lon=((G.lon+G.ar*dt*.6/G.zoom+540)%360+360)%360-180;rotGlobe();kotor=true;kotaLama=true}
 function siapGlobe(){if(GLO)return true;if(!gl)return false;
  try{const TEX=gl.getParameter(gl.MAX_TEXTURE_SIZE)>=4096&&(!kecil()||(navigator.deviceMemory||4)>=4)?4096:2048;
   const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x},
