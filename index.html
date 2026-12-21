@@ -170,8 +170,7 @@ th,td{padding:4px 12px 4px 0;text-align:right;border-bottom:1px solid var(--gari
  <div id="videoW"><canvas id="videoCv" role="img" aria-label="Pratinjau video"></canvas></div>
  <aside><progress id="vMaju" max="1" value="0" aria-label="Kemajuan rekaman" hidden></progress><p id="vPesan" role="status" hidden></p><div class="br" id="vHasil" hidden><a id="vSimpan">Simpan video</a><button id="vBagi">Bagikan</button></div>
   <div id="vAtur"><h3>Wilayah</h3><div class="pil" id="vWil" role="group" aria-label="Wilayah video"><button data-a="K">Jalur terbang</button><button data-a="G">Globe</button><button data-a="I">Indonesia</button><button data-a="V">Tampilan tadi</button></div>
-  <h3>Durasi</h3><div class="pil" id="vDur" role="group" aria-label="Durasi video"><button data-a="30">30 detik</button><button data-a="30" data-l="1">30 detik, lambat</button><button data-a="60" data-l="1">60 detik, lambat</button><button data-a="90" data-l="1">90 detik, sangat lambat</button></div>
-  <div class="pil" id="vPuncak" role="group" aria-label="Cakupan video lambat"><button data-a="0">Semua musim</button><button data-a="1">Musim puncak (sesuai live)</button></div>
+  <h3>Durasi</h3><div class="pil" id="vDur" role="group" aria-label="Durasi video"><button data-a="30">30 detik</button><button data-a="30" data-l="1">30 detik, lambat</button><button data-a="60" data-l="1">60 detik, lambat</button><button data-a="90" data-l="1">90 detik, sangat lambat</button><button data-auto="1">Satu tahun penuh, selaras live</button></div>
   <h3>Zoom</h3><div class="pil" id="vGerak" role="group" aria-label="Gerak zoom"><button data-a="T">Tetap</button><button data-a="M">Masuk</button><button data-a="L">Keluar</button><button data-a="B">Masuk lalu keluar</button></div>
   <div class="br" style="margin-top:8px"><button id="vZm" aria-label="Perkecil gambar">−</button><button id="vZp" aria-label="Perbesar gambar">+</button><button id="vPutar" aria-pressed="true">Globe berputar</button></div>
   <h3>Lapisan</h3><div class="br" id="vLap"><button data-j="temuOn">Titik perjumpaan</button><button data-j="lacakOn">Burung dilacak</button><button data-j="kotaOn">Kota di jalur</button><button data-j="temuKota">Kota perjumpaan</button><button data-j="awcOn">Grid AWC</button><button data-j="gridOn">Grid koordinat</button></div></div></aside>
@@ -900,20 +899,10 @@ for(const w of['sWaktu','sLapis'])for(const n of['input','change','click'])$(w).
 // ---- video: setahun migrasi, 1080x1920, 60 gambar per detik, H.264 dalam MP4 ----
 // Tiap gambar dilukis satu per satu dengan mesin peta yang sama, jadi tidak ada gambar yang terlewat walau perangkatnya lambat.
 // Ukuran tata letak 360x640; tulisan dijauhkan dari tombol Instagram dan TikTok di bawah dan kanan.
-const R={buka:false,jalan:false,batal:false,t:0,durasi:30,lambat:false,puncak:false,wilayah:'K',f:0,gerak:'T',putarG:true,kali:1,dx:0,dy:0},VW=360,VH=640,FPS=60,LAPV=['temuOn','lacakOn','awcOn','kotaOn','temuKota','gridOn'];
+const R={buka:false,jalan:false,batal:false,t:0,durasi:30,lambat:false,autoDurasi:false,wilayah:'K',f:0,gerak:'T',putarG:true,kali:1,dx:0,dy:0},VW=360,VH=640,FPS=60,LAPV=['temuOn','lacakOn','awcOn','kotaOn','temuKota','gridOn'];
 const rv=$('videoCv'),rx=rv.getContext('2d',{alpha:false});
-// hari pada tiap saat mengikuti laju di peta, termasuk "Lewati masa sepi".
-// Opsi "lambat" tetap mencakup satu tahun penuh seperti biasa; jika "Musim puncak saja" dinyalakan,
-// cakupannya dipersempit ke jendela di sekitar musim puncak migrasi, seukuran durasi*laju-live, supaya laju hari/detiknya persis sama dengan live
-// (satu tahun penuh TIDAK mungkin terasa sama pelannya dengan live jika dipadatkan ke durasi video yang pendek).
-function jadwal(){
- if(R.lambat&&R.puncak){
-  let puncak=0,terbaik=-1;for(let h=0;h<365;h+=2){const m=ruas(h)[0],v=Math.max(...dipilih.map(s=>siap(s).arus[m]));if(v>terbaik){terbaik=v;puncak=h}}
-  const win=Math.max(5,Math.min(365,R.durasi*laju)),mulai=Math.max(0,Math.min(365-win,puncak-win/2)),o=[];
-  for(let h=0;h<=win;h+=.2)o.push(mulai+h);
-  R.jadwal=o;return
- }
- const o=[],lewati=$('sepi').getAttribute('aria-pressed')==='true';let h=0,c=1;while(h<365){o.push(h);const m=ruas(h)[0],sepi=lewati&&Math.max(...dipilih.map(s=>siap(s).arus[m]))<.2;c+=((sepi?3:1)-c)/15;h+=.2*c}R.jadwal=o}
+// hari pada tiap saat mengikuti laju di peta, termasuk "Lewati masa sepi". Mencakup satu tahun penuh selalu.
+function jadwal(){const o=[],lewati=$('sepi').getAttribute('aria-pressed')==='true';let h=0,c=1;while(h<365){o.push(h);const m=ruas(h)[0],sepi=lewati&&Math.max(...dipilih.map(s=>siap(s).arus[m]))<.2;c+=((sepi?3:1)-c)/15;h+=.2*c}R.jadwal=o}
 // ---- kamera: zoom dan putaran menurut waktu. Semua gerak halus dan putaran genap, kecuali pada zoom masuk dan keluar ----
 const ZOOMV=()=>R.wilayah==='G'?1.9:R.wilayah==='K'?2.6:2,halusV=x=>x*x*x*(x*(6*x-15)+10);
 const hariPada=f=>{const a=R.jadwal,x=Math.max(0,Math.min(1,f))*(a.length-1),i=Math.floor(x),n=a[i+1]??a[i];return Math.min(364.99,a[i]+(n-a[i])*(x-i))};
@@ -922,7 +911,7 @@ const skala=f=>ZOOMV()**({T:()=>0,M:()=>halusV(f),L:()=>1-halusV(f),B:()=>(1-Mat
 // Zoom masuk berakhir di Asia, zoom keluar mulai dari Asia
 const WG=(()=>{const o=[0];for(let i=0;i<3600;i++)o.push(o[i]+.1/LAJUG(ASIA-180+i/10+.05));return o})();
 const sudutV=w=>{let a=0,b=3600;while(b-a>1){const c=(a+b)>>1;if(WG[c]<=w)a=c;else b=c}return(a+(w-WG[a])/(WG[b]-WG[a]))/10-180},waktuS=s=>WG[Math.round((s+180)*10)];
-function bujurV(f){let a=-180,b=180,g=f;if(R.gerak==='M'){a=-90;b=20}else if(R.gerak==='L'){a=-20;b=90}else if(!(R.lambat&&R.puncak)){const t=h=>R.jadwal.findIndex(x=>x>=h)/(R.jadwal.length-1);g=f-(t(105)+t(280))/2+.5;g-=Math.floor(g)}
+function bujurV(f){let a=-180,b=180,g=f;if(R.gerak==='M'){a=-90;b=20}else if(R.gerak==='L'){a=-20;b=90}else{const t=h=>R.jadwal.findIndex(x=>x>=h)/(R.jadwal.length-1);g=f-(t(105)+t(280))/2+.5;g-=Math.floor(g)}
  return ASIA-sudutV(waktuS(a)+g*(waktuS(b)-waktuS(a)))}
 function kamera(f){const s=skala(f)*R.kali;if(globeOn){const G=GLO;G.zoom=Math.max(.6,Math.min(4,s));G.lon=(R.putarG?bujurV(f):ASIA)+R.dx;G.lat=Math.max(-80,Math.min(80,12-8*(s>1?1-1/s:0)+R.dy));rotGlobe();kotaLama=true;return}
  const b=R.pokok,k=b.k*s,a=1-b.k/Math.max(k,b.k),[ix,iy]=R.wilayah==='V'?[b.x,b.y]:proj(118,-1),x=b.x+(ix-b.x)*a+R.dx,y=b.y+(iy-b.y)*a+R.dy;const v={x,y,k};const l=V;V=v;batas();if(Math.abs(l.k-V.k)>1e-9||l.x!==V.x||l.y!==V.y){dasarKotor=true;gridKunci='';if(R.f%4===0)taruhKota()}}
@@ -1004,12 +993,14 @@ async function rekamVideo(){
  R.jalan=false;tombolV();if(R.buka)pratinjauV()}
 function tombolV(){$('vRekam').textContent=R.jalan?'Batalkan':'Rekam video';$('vMaju').hidden=!R.jalan;$('vHasil').hidden=R.jalan||!R.berkas;$('vBagi').hidden=!(R.berkas&&navigator.canShare?.({files:[R.berkas]}));for(const b of $('vAtur').querySelectorAll('button'))b.disabled=R.jalan||b.dataset.j==='lacakOn'&&(!sp.burung.length||dipilih.length>1)}
 function pratinjauV(){const r=$('videoW').getBoundingClientRect(),t=Math.max(280,Math.min((r.width-24)*VH/VW,(innerWidth<=820?innerHeight*.62:r.height-24)));rv.style.height=t+'px';rv.style.width=t*VW/VH+'px';ukurVideo(Math.min(3,t/VH*Math.min(2,devicePixelRatio||1)))}
-function pilihanV(){for(const[i,k]of[['vWil','wilayah'],['vGerak','gerak']])for(const b of $(i).children)b.setAttribute('aria-pressed',b.dataset.a===String(R[k]));for(const b of $('vDur').children)b.setAttribute('aria-pressed',b.dataset.a===String(R.durasi)&&!!b.dataset.l===R.lambat);for(const b of $('vLap').children)b.setAttribute('aria-pressed',$(b.dataset.j).checked);$('vPutar').hidden=R.wilayah!=='G';$('vPutar').setAttribute('aria-pressed',R.putarG);$('vPuncak').hidden=!R.lambat;for(const b of $('vPuncak').children)b.setAttribute('aria-pressed',b.dataset.a===(R.puncak?'1':'0'))}
+function pilihanV(){for(const[i,k]of[['vWil','wilayah'],['vGerak','gerak']])for(const b of $(i).children)b.setAttribute('aria-pressed',b.dataset.a===String(R[k]));for(const b of $('vDur').children)b.setAttribute('aria-pressed',b.dataset.auto?R.autoDurasi:!R.autoDurasi&&b.dataset.a===String(R.durasi)&&!!b.dataset.l===R.lambat);for(const b of $('vLap').children)b.setAttribute('aria-pressed',$(b.dataset.j).checked);$('vPutar').hidden=R.wilayah!=='G';$('vPutar').setAttribute('aria-pressed',R.putarG)}
 function bukaRekam(){if(R.buka||K.buka)return;R.putar=putar;setPutar(false);R.hari=hari;R.asal={...V};const l=sisa();R.v0={x:V.x+l/2/V.k,y:V.y,k:VH/(H/V.k)};R.lap=LAPV.map(i=>$(i).checked);R.bola=globeOn;R.globe=GLO&&[GLO.lon,GLO.lat,GLO.zoom];R.kali=1;R.dx=R.dy=0;if(globeOn)R.wilayah='G';else if(R.wilayah==='G')R.wilayah='K';$('gridOn').checked=$('awcOn').checked=false;R.buka=cetak=tajam=true;R.t=0;R.f=0;R.berkas=null;tipTutup();$('rekam').hidden=false;$('kotak').inert=true;jadwal();pesanV('');pilihanV();tombolV();pratinjauV();$('vTutup').focus()}
 function tutupRekam(){if(!R.buka||R.jalan)return;R.buka=cetak=tajam=false;globeOn=R.bola;if(GLO&&R.globe)[GLO.lon,GLO.lat,GLO.zoom]=R.globe;LAPV.forEach((i,n)=>$(i).checked=R.lap[n]);$('rekam').hidden=true;$('kotak').inert=false;for(const k of KOTA){k.v=0;k.mati=-1e3;k.e.className='';k.e.style.visibility=''}V=R.asal;hari=R.hari;gridKunci='';dasarKotor=true;ukur(true);waktu();hitungKota();setPutar(R.putar);$('videoB').focus()}
 $('videoB').onclick=bukaRekam;$('vTutup').onclick=tutupRekam;$('vRekam').onclick=()=>{if(R.jalan)R.batal=true;else rekamVideo()};
-$('vWil').onclick=e=>{if(e.target.dataset.a){R.wilayah=e.target.dataset.a;R.kali=1;R.dx=R.dy=0;tipTutup();pilihanV();pratinjauV()}};$('vDur').onclick=e=>{if(e.target.dataset.a){R.t*=e.target.dataset.a/R.durasi;R.durasi=+e.target.dataset.a;R.lambat=!!e.target.dataset.l;jadwal();pilihanV()}};
-$('vGerak').onclick=e=>{if(e.target.dataset.a){R.gerak=e.target.dataset.a;if(R.gerak!=='T')R.t=0;pilihanV()}};$('vPutar').onclick=()=>{R.putarG=!R.putarG;pilihanV()};$('vPuncak').onclick=e=>{if(e.target.dataset.a){R.puncak=e.target.dataset.a==='1';jadwal();pilihanV()}};
+$('vWil').onclick=e=>{if(e.target.dataset.a){R.wilayah=e.target.dataset.a;R.kali=1;R.dx=R.dy=0;tipTutup();pilihanV();pratinjauV()}};
+$('vDur').onclick=e=>{if(e.target.dataset.auto){const d=Math.max(10,Math.round(365/laju));R.t*=d/R.durasi;R.durasi=d;R.lambat=true;R.autoDurasi=true;jadwal();pilihanV()}
+ else if(e.target.dataset.a){R.t*=e.target.dataset.a/R.durasi;R.durasi=+e.target.dataset.a;R.lambat=!!e.target.dataset.l;R.autoDurasi=false;jadwal();pilihanV()}};
+$('vGerak').onclick=e=>{if(e.target.dataset.a){R.gerak=e.target.dataset.a;if(R.gerak!=='T')R.t=0;pilihanV()}};$('vPutar').onclick=()=>{R.putarG=!R.putarG;pilihanV()};
 const kaliV=f=>{if(R.jalan)return;R.kali=Math.max(R.wilayah==='G'?.6:1,Math.min(R.wilayah==='G'?3:8,R.kali*f))};$('vZp').onclick=()=>kaliV(1.25);$('vZm').onclick=()=>kaliV(.8);
 // pratinjau bisa digeser dan diperbesar langsung
 rv.addEventListener('wheel',e=>{e.preventDefault();kaliV(Math.exp(-e.deltaY*(e.ctrlKey?.006:.0014)))},{passive:false});
