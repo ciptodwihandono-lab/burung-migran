@@ -901,8 +901,9 @@ for(const w of['sWaktu','sLapis'])for(const n of['input','change','click'])$(w).
 // Ukuran tata letak 360x640; tulisan dijauhkan dari tombol Instagram dan TikTok di bawah dan kanan.
 const R={buka:false,jalan:false,batal:false,t:0,durasi:30,wilayah:'K',f:0,gerak:'T',putarG:true,kali:1,dx:0,dy:0},VW=360,VH=640,FPS=60,LAPV=['temuOn','lacakOn','awcOn','kotaOn','temuKota','gridOn'];
 const rv=$('videoCv'),rx=rv.getContext('2d',{alpha:false});
-// hari pada tiap saat mengikuti laju di peta, termasuk "Lewati masa sepi". Mencakup satu tahun penuh selalu.
-function jadwal(){const o=[],lewati=$('sepi').getAttribute('aria-pressed')==='true';let h=0,c=1;while(h<365){o.push(h);const m=ruas(h)[0],sepi=lewati&&Math.max(...dipilih.map(s=>siap(s).arus[m]))<.2;c+=((sepi?3:1)-c)/15;h+=.2*c}R.jadwal=o}
+// hari berjalan rata (linear) sepanjang video, satu tahun penuh selalu, tidak melambat/mempercepat di musim tertentu
+// supaya lajunya persis mengikuti durasi video (30/60/90 detik) kapan pun, termasuk saat musim puncak migrasi.
+function jadwal(){const o=[];for(let h=0;h<365;h+=.2)o.push(h);R.jadwal=o}
 // ---- kamera: zoom dan putaran menurut waktu. Semua gerak halus dan putaran genap, kecuali pada zoom masuk dan keluar ----
 const ZOOMV=()=>R.wilayah==='G'?1.9:R.wilayah==='K'?2.6:2,halusV=x=>x*x*x*(x*(6*x-15)+10);
 const hariPada=f=>{const a=R.jadwal,x=Math.max(0,Math.min(1,f))*(a.length-1),i=Math.floor(x),n=a[i+1]??a[i];return Math.min(364.99,a[i]+(n-a[i])*(x-i))};
