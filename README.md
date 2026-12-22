@@ -1,6 +1,8 @@
 # Setahun burung migran
 
-Peta interaktif burung bermigrasi di Indonesia dan jalur terbang Asia Timur–Australasia. Setelah dibuka sekali, peta bisa dipasang dan dipakai tanpa internet.
+Peta interaktif burung bermigrasi di seluruh dunia. Halaman utama (`index.html`) adalah peta dunia. Setelah dibuka sekali, peta bisa dipasang dan dipakai tanpa internet.
+
+Peta khusus Indonesia masih tersedia di `peta-indonesia.html`.
 
 Lintasan partikel adalah simulasi, bukan hasil pelacakan.
 
