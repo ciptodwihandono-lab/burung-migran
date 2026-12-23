@@ -357,10 +357,10 @@ function calon(S,m){const q=S.q,K=new Map,a=LS(48),b=LS(18);for(const d of[0,1,-
  return[...K.values()].filter(c=>c.length>=12).map(c=>({c,n:c.length,v:balikProj(q[c[c.length>>1]],q[c[c.length>>1]+1])}))}
 // isi: berangkat, lama, bagian penggal pertama, lengkung 1, lengkung 2, lalu letak singgah
 // Burung yang asal dan tujuannya berdekatan terbang sebagai kawanan: berangkat, melengkung, dan singgah bersama, dengan selisih kecil tiap burung. Asal dan tujuannya tidak diubah.
-const kawanan=(x,y,X,Y,i,m)=>(Math.floor(x/4)*73+Math.floor(y/4)*179+Math.floor(X/6)*283+Math.floor(Y/6)*419+(i%3)*37+m*11)%9973;
+const kawanan=(x,y,X,Y,i,m)=>(Math.floor(x/8)*73+Math.floor(y/8)*179+Math.floor(X/10)*283+Math.floor(Y/10)*419+m*11)%9973;
 function gerakan(S,m){if(S.g[m])return S.g[m];const o=S.g[m]=new Float32Array(NS*NG),q=S.q,ut=LS(42),se=LS(18),semi=m>=3&&m<=11;let C;
  for(let i=0;i<NS;i++){const a=(m*NS+i)*2,b=ujung(S,m,i),z=i*NG,x=q[a],y=q[a+1],X=q[b],Y=q[b+1];if((X-x)**2+(Y-y)**2<.01){o.set([0,1,1,0,0,X,Y],z);continue}
-  const batas=semi?1.45:(y<Y?x:X)>185?1.08:1.3,A=balikProj(x,y),B=balikProj(X,Y),jauh=jauhB(A,B),kw=kawanan(x,y,X,Y,i,m),goyah=(acak(kw,m+40)-.5)*.11+(acak(i,m+41)-.5)*.025,mulai=.82*acak(kw,m+20)+.18*acak(i,m+20);let total=jauh,h=-1;
+  const batas=semi?1.45:(y<Y?x:X)>185?1.08:1.3,A=balikProj(x,y),B=balikProj(X,Y),jauh=jauhB(A,B),kw=kawanan(x,y,X,Y,i,m),goyah=(acak(kw,m+40)-.5)*.11,mulai=acak(kw,m+20);let total=jauh,h=-1;
   if(Math.min(y,Y)<ut&&Math.max(y,Y)>se&&jauh>2500){C??=calon(S,m);let s=0;const w=C.map(c=>{const p=(jauhB(A,c.v)+jauhB(c.v,B))/jauh;return s+=p>batas?0:c.n*Math.exp(-(p-1)/.2)});if(s>0){const v=acak(kw,m+60)*s,c=C[w.findIndex(k=>k>=v)].c;h=c[Math.floor(acak(i,m+80)*c.length)]}}
   if(h<0){const la=Math.min(1,Math.max(.04,total/650/DT));o.set([(1-la)*mulai,la,1,lengkung(x,y,X,Y,A,B,jauh)+goyah,0,X,Y],z);continue}
   const hx=q[h],hy=q[h+1],H=balikProj(hx,hy),d1=jauhB(A,H),d2=jauhB(H,B);total=d1+d2;const la=Math.min(1,Math.max(.04,total/650/DT));
