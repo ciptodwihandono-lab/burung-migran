@@ -291,7 +291,7 @@ function gambarDasar(){const g=dasar.getContext('2d');if(dasar.width!==cv.width|
  const T=(d=0)=>g.setTransform(dpr*V.k,0,0,dpr*V.k,dpr*(W/2+(d-V.x)*V.k),dpr*(H/2-V.y*V.k));
  const op=(m,a)=>{g.globalCompositeOperation=m;g.globalAlpha=a};
  g.setTransform(1,0,0,1,0,0);op('source-over',1);const sat=gaya==='satelit',P0=dpr*V.k;kBumi=kunciBumi();g.fillStyle=sat?'#020409':'#14243A';g.fillRect(0,0,dasar.width,dasar.height);const adaB=sat&&lukisBumi(g);if(!adaB){g.fillStyle='#3B4432';for(const d of[-360,0]){T(d);g.fill(darat,'evenodd')}}
- const z=Math.max(1,Math.min(17,(tajam?Math.ceil:Math.round)(Math.log2(V.k*360/256*Math.min(dpr,cetak?3:1.5))))),N=2**z,D1=360/N,atlas=gaya==='atlas',J0=sat&&z<9?2:0,halus=sat?Math.max(0,Math.min(1,(P0-14)/20)):1;
+ const z=Math.max(1,Math.min(17,(tajam?Math.ceil:Math.round)(Math.log2(V.k*360/256*Math.min(dpr,cetak?3:2))))),N=2**z,D1=360/N,atlas=gaya==='atlas',J0=sat&&z<9?2:0,halus=sat?Math.max(0,Math.min(1,(P0-14)/20)):1;
  const x0=Math.floor((V.x-W/2/V.k+180)/D1),x1=Math.floor((V.x+W/2/V.k+180)/D1),y0=Math.max(0,Math.floor((V.y-H/2/V.k+180)/D1)),y1=Math.min(N-1,Math.floor((V.y+H/2/V.k+180)/D1));
  g.setTransform(1,0,0,1,0,0);const sx=x=>Math.round(dpr*((x-V.x)*V.k+W/2)),sy=y=>Math.round(dpr*((y-V.y)*V.k+H/2));
  const tiap=f=>{for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const X=sx(x*D1-180),Y=sy(y*D1-180);f(((x%N)+N)%N,y,X,Y,sx((x+1)*D1-180)-X,sy((y+1)*D1-180)-Y)}};
