@@ -121,10 +121,12 @@ th,td{padding:4px 12px 4px 0;text-align:right;border-bottom:1px solid var(--gari
   <h1 id="nama"></h1><i id="latin"></i>
   <button id="bukaLapis" aria-expanded="false" aria-controls="lipat">Lapisan</button>
   <div class="lipat" id="lipat">
-   <input type="search" id="cari" placeholder="Cari burung atau habitat" aria-label="Cari burung atau habitat">
-   <div id="daftar"></div>
-   <div class="lapis">
+   <div class="lapis" id="psSrc">
+    <input type="search" id="cari" placeholder="Cari burung atau habitat" aria-label="Cari burung atau habitat">
+    <div id="daftar"></div>
     <label><input type="checkbox" id="bandingOn">Bandingkan spesies</label>
+   </div>
+   <div class="lapis">
     <label><input type="checkbox" id="simOn" checked>Burung simulasi</label>
     <div class="ket" id="ketSim"></div>
     <label><input type="checkbox" id="padatOn">Kepadatan</label>
@@ -169,7 +171,7 @@ th,td{padding:4px 12px 4px 0;text-align:right;border-bottom:1px solid var(--gari
  <header><h2>Video migrasi</h2><button id="vRekam">Rekam video</button><button id="vTutup">Tutup</button></header>
  <div id="videoW"><canvas id="videoCv" role="img" aria-label="Pratinjau video"></canvas></div>
  <aside><progress id="vMaju" max="1" value="0" aria-label="Kemajuan rekaman" hidden></progress><p id="vPesan" role="status" hidden></p><div class="br" id="vHasil" hidden><a id="vSimpan">Simpan video</a><button id="vBagi">Bagikan</button></div>
-  <div id="vAtur"><h3>Wilayah</h3><div class="pil" id="vWil" role="group" aria-label="Wilayah video"><button data-a="K">EAAF</button><button data-a="G">Globe</button><button data-a="I">Indonesia</button><button data-a="V">Tampilan tadi</button></div>
+  <div id="vAtur"><h3>Spesies</h3><div id="vSpesies"></div><h3>Wilayah</h3><div class="pil" id="vWil" role="group" aria-label="Wilayah video"><button data-a="K">EAAF</button><button data-a="G">Globe</button><button data-a="I">Indonesia</button><button data-a="V">Tampilan tadi</button></div>
   <h3>Durasi</h3><div class="pil" id="vDur" role="group" aria-label="Durasi video"><button data-a="30">30 detik, biasa</button><button data-a="60">60 detik, lambat</button><button data-a="90">90 detik, sangat lambat</button></div>
   <h3>Zoom</h3><div class="pil" id="vGerak" role="group" aria-label="Gerak zoom"><button data-a="T">Tetap</button><button data-a="M">Masuk</button><button data-a="L">Keluar</button><button data-a="B">Masuk lalu keluar</button></div>
   <div class="br" style="margin-top:8px"><button id="vZm" aria-label="Perkecil gambar">−</button><button id="vZp" aria-label="Perbesar gambar">+</button><button id="vPutar" aria-pressed="true">Globe berputar</button></div>
@@ -590,7 +592,7 @@ function segar(){bulanKini=-1;
  // saat membandingkan, warna yang sama diganti supaya tiap spesies tetap beda
  for(const s of D.spesies)s.warna=WARNA[s.slug];dipilih.forEach((s,i)=>{const p=dipilih.slice(0,i).map(q=>q.warna);if(p.includes(s.warna))s.warna=PAL.find(c=>!p.includes(c))});for(const b of $('daftar').querySelectorAll('button'))b.style.setProperty('--c',D.spesies.find(s=>s.slug===b.dataset.s).warna);
  const banyak=dipilih.length>1;$('nama').textContent=banyak?`${dipilih.length} spesies`:sp.nama;$('latin').textContent=sp.latin;$('latin').hidden=banyak;
- $('catatan').textContent=sp.catatan;$('catatan').hidden=!sp.catatan;$('sisi').classList.toggle('banding',$('bandingOn').checked);
+ $('catatan').textContent=sp.catatan;$('catatan').hidden=!sp.catatan;$('sisi').classList.toggle('banding',$('bandingOn').checked);$('rekam').classList.toggle('banding',$('bandingOn').checked);
  for(const b of $('daftar').querySelectorAll('button'))b.setAttribute('aria-pressed',dipilih.some(s=>s.slug===b.dataset.s));
  $('ketSim').innerHTML=gl?(banyak?dipilih.map(s=>`<p class="nm"><b style="background:${s.warna}"></b>${s.nama}</p>`).join(''):'')+`<p>${banyak?'':`<b style="background:${sp.warna}"></b>`}lintasan simulasi, bukan pelacakan</p>${adaKira()?`<p><b style="background:${KIRA}"></b>wilayah berbiak, perkiraan tanpa catatan</p>`:''}`:'<p>Peramban ini tidak mendukung WebGL 2.</p>';
  $('ketPadat').hidden=!$('padatOn').checked;const d=sp.maks<20?1:0;$('ketPadat').innerHTML=`<div class="ramp">${RAMP.map((c,i)=>`<span><i style="background:${c.replace(/[\d.]+\)$/,'1)')}"></i>${i<5?fmt(sp.maks*KELAS[i],d):'+'}</span>`).join('')}</div><p>${banyak?sp.nama+', ':''}per 1.000 catatan burung</p>`;
@@ -706,7 +708,7 @@ function awc(){kotor=true;$('ketAwc').hidden=!$('awcOn').checked;const a=isiAwc(
  $('awcY').innerHTML=`<button data-t="-1" aria-pressed="${awcTahun<0}">Semua</button>`+v.map((n,t)=>`<button data-t="${t}" aria-pressed="${awcTahun===t}" aria-label="${Y[t]}, ${fmt(n)} ekor" title="${fmt(n)} ekor"><i style="height:${n?Math.max(2,n/mx*34).toFixed(1):0}px"></i>${Y[t]}</button>`).join('')}
 function pilih(slug,tulis){const s=D.spesies.find(s=>s.slug===slug)||D.spesies[0];
  if($('bandingOn').checked&&tulis){const i=dipilih.indexOf(s);if(i>=0){if(dipilih.length>1)dipilih.splice(i,1)}else{if(dipilih.length>3)dipilih.shift();dipilih.push(s)}sp=dipilih.at(-1)}else{sp=s;dipilih=[s]}
- if(tulis)try{history.replaceState(null,'','#'+sp.slug)}catch(e){}segar()}
+ if(tulis)try{history.replaceState(null,'','#'+sp.slug)}catch(e){}segar();if(typeof R!=='undefined'&&R.buka)jadwal()}
 function lihat(m){mode=m;tandaW();muat(m);tipTutup();kotor=true;hitungKota()}
 const IK={p:'<svg width="18" height="20" aria-hidden="true"><path d="M3 1v18l15-9z" fill="currentColor"/></svg>',j:'<svg width="18" height="20" aria-hidden="true"><path d="M2 2h5v16H2zM11 2h5v16h-5z" fill="currentColor"/></svg>'};
 function setPutar(v){putar=v;$('waktu').classList.toggle('main',v);$('putar').innerHTML=v?IK.j:IK.p;$('putar').setAttribute('aria-label',v?'Jeda':'Putar')}
@@ -739,7 +741,7 @@ $('temuS').onclick=e=>{const b=e.target.closest('button');if(b){temuSemua=!!b.da
 $('gridOn').onchange=$('gridI').onchange=()=>{kotor=true};$('gridS').onclick=e=>{const b=e.target.closest('button');if(b){sistem=b.dataset.a;pilihanGrid()}};pilihanGrid();
 $('temuR').innerHTML=UK.map((r,i)=>`<span><b style="width:${2*r+1}px;height:${2*r+1}px"></b>${['1','10','100','1 rb','10 rb'][i]}</span>`).join('');$('awcS').onclick=e=>{const b=e.target.closest('button');if(b){awcSemua=!!b.dataset.a;tipTutup();awc()}};$('awcY').onclick=e=>{const b=e.target.closest('button');if(!b)return;awcTahun=+b.dataset.t;tipTutup();awc();$('awcY').children[awcTahun+1].focus()};
 $('awcR').innerHTML=RAWC.map((c,i)=>`<span style="text-align:left"><i style="background:${c}"></i>${['1','10','100','1 rb','10 rb'][i]}</span>`).join('');
-$('bandingOn').onchange=()=>{if(!$('bandingOn').checked)dipilih=[sp];segar()};
+$('bandingOn').onchange=()=>{if(!$('bandingOn').checked)dipilih=[sp];segar();if(typeof R!=='undefined'&&R.buka)jadwal()};
 const setGaya=g=>{gaya=g;for(const b of $('dasarPilih').children)b.setAttribute('aria-pressed',b.dataset.d===g);dasarKotor=kotor=true;if(GLO?.rinci){GLO.q=antrianRinci(GLO);GLO.lihat=[]}};$('dasarPilih').onclick=e=>{if(e.target.dataset.d)setGaya(e.target.dataset.d)};
 const setLaju=v=>{laju=+v;for(const b of $('laju').children)b.setAttribute('aria-pressed',+b.dataset.v===laju)};// mode lambat tidak mempercepat masa sepi, kecuali tombolnya dinyalakan lagi
 $('laju').onclick=e=>{const v=+e.target.dataset.v;if(!v||v===laju)return;if(v<5||laju<5)$('sepi').setAttribute('aria-pressed',v>=5);setLaju(v)};
@@ -1044,8 +1046,8 @@ async function rekamVideo(){
 function tombolV(){$('vRekam').textContent=R.jalan?'Batalkan':'Rekam video';$('vMaju').hidden=!R.jalan;$('vHasil').hidden=R.jalan||!R.berkas;$('vBagi').hidden=!(R.berkas&&navigator.canShare?.({files:[R.berkas]}));for(const b of $('vAtur').querySelectorAll('button'))b.disabled=R.jalan||b.dataset.j==='lacakOn'&&(!sp.burung.length||dipilih.length>1)}
 function pratinjauV(){const r=$('videoW').getBoundingClientRect(),t=Math.max(280,Math.min((r.width-24)*VH/VW,(innerWidth<=820?innerHeight*.62:r.height-24)));rv.style.height=t+'px';rv.style.width=t*VW/VH+'px';ukurVideo(Math.min(3,t/VH*Math.min(2,devicePixelRatio||1)))}
 function pilihanV(){for(const[i,k]of[['vWil','wilayah'],['vGerak','gerak']])for(const b of $(i).children)b.setAttribute('aria-pressed',b.dataset.a===String(R[k]));for(const b of $('vDur').children)b.setAttribute('aria-pressed',b.dataset.a===String(R.durasi));for(const b of $('vLap').children)b.setAttribute('aria-pressed',$(b.dataset.j).checked);$('vSuara').setAttribute('aria-pressed',R.suara);$('vPutar').hidden=R.wilayah!=='G';$('vPutar').setAttribute('aria-pressed',R.putarG)}
-function bukaRekam(){if(R.buka||K.buka)return;R.putar=putar;setPutar(false);R.hari=hari;hari=0;R.asal={...V};const l=sisa();R.v0={x:V.x+l/2/V.k,y:V.y,k:VH/(H/V.k)};R.lap=LAPV.map(i=>$(i).checked);R.bola=globeOn;R.globe=GLO&&[GLO.lon,GLO.lat,GLO.zoom];R.kali=1;R.dx=R.dy=0;if(globeOn)R.wilayah='G';else if(R.wilayah==='G')R.wilayah='K';$('gridOn').checked=$('awcOn').checked=false;R.buka=cetak=tajam=true;R.t=0;R.f=0;R.berkas=null;tipTutup();$('rekam').hidden=false;$('kotak').inert=true;jadwal();pesanV('');pilihanV();tombolV();pratinjauV();$('vTutup').focus()}
-function tutupRekam(){if(!R.buka||R.jalan)return;hentiS();R.buka=cetak=tajam=false;globeOn=R.bola;if(GLO&&R.globe)[GLO.lon,GLO.lat,GLO.zoom]=R.globe;LAPV.forEach((i,n)=>$(i).checked=R.lap[n]);$('rekam').hidden=true;$('kotak').inert=false;for(const k of KOTA){k.v=0;k.mati=-1e3;k.e.className='';k.e.style.visibility=''}V=R.asal;hari=R.hari;gridKunci='';dasarKotor=true;ukur(true);waktu();hitungKota();setPutar(R.putar);$('videoB').focus()}
+function bukaRekam(){if(R.buka||K.buka)return;R.putar=putar;setPutar(false);R.hari=hari;hari=0;R.asal={...V};const l=sisa();R.v0={x:V.x+l/2/V.k,y:V.y,k:VH/(H/V.k)};R.lap=LAPV.map(i=>$(i).checked);R.bola=globeOn;R.globe=GLO&&[GLO.lon,GLO.lat,GLO.zoom];R.kali=1;R.dx=R.dy=0;if(globeOn)R.wilayah='G';else if(R.wilayah==='G')R.wilayah='K';$('gridOn').checked=$('awcOn').checked=false;R.buka=cetak=tajam=true;R.t=0;R.f=0;R.berkas=null;tipTutup();$('rekam').hidden=false;$('kotak').inert=true;$('vSpesies').append($('psSrc'));jadwal();pesanV('');pilihanV();tombolV();pratinjauV();$('vTutup').focus()}
+function tutupRekam(){if(!R.buka||R.jalan)return;hentiS();R.buka=cetak=tajam=false;globeOn=R.bola;if(GLO&&R.globe)[GLO.lon,GLO.lat,GLO.zoom]=R.globe;LAPV.forEach((i,n)=>$(i).checked=R.lap[n]);$('rekam').hidden=true;$('kotak').inert=false;$('lipat').prepend($('psSrc'));for(const k of KOTA){k.v=0;k.mati=-1e3;k.e.className='';k.e.style.visibility=''}V=R.asal;hari=R.hari;gridKunci='';dasarKotor=true;ukur(true);waktu();hitungKota();setPutar(R.putar);$('videoB').focus()}
 $('videoB').onclick=bukaRekam;$('vTutup').onclick=tutupRekam;$('vRekam').onclick=()=>{if(R.jalan)R.batal=true;else{hentiS();rekamVideo()}};$('vSuara').onclick=()=>{R.suara=!R.suara;if(!R.suara)hentiS();pilihanV()};$('vDengar').onclick=dengarS;
 $('vWil').onclick=e=>{if(e.target.dataset.a){R.wilayah=e.target.dataset.a;R.kali=1;R.dx=R.dy=0;tipTutup();pilihanV();pratinjauV()}};
 $('vDur').onclick=e=>{if(e.target.dataset.a){R.t*=e.target.dataset.a/R.durasi;R.durasi=+e.target.dataset.a;jadwal();pilihanV()}};
