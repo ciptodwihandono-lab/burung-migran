@@ -933,7 +933,11 @@ const R={buka:false,jalan:false,batal:false,t:0,durasi:30,wilayah:'K',f:0,gerak:
 const rv=$('videoCv'),rx=rv.getContext('2d',{alpha:false});
 // hari berjalan rata (linear) sepanjang video, satu tahun penuh selalu, tidak melambat/mempercepat di musim tertentu
 // supaya lajunya persis mengikuti durasi video (30/60/90 detik) kapan pun, termasuk saat musim puncak migrasi.
-function jadwal(){const o=[];for(let h=0;h<=1825;h++)o.push(h/5);R.jadwal=o}
+function jadwal(){const sepiOn=$('sepi')?.getAttribute('aria-pressed')==='true',cepat=m=>sepiOn&&dipilih.length&&Math.max(...dipilih.map(s=>siap(s).arus[m]))<.2?3:1,WT=[0];
+ for(let h=1;h<=1825;h++){const d=h/5,m=ruas(d)[0];WT.push(WT[h-1]+.2/cepat(m))}
+ const total=WT[1825],o=[];let j=0;
+ for(let i=0;i<=1825;i++){const target=i/1825*total;while(j<1825&&WT[j+1]<target)j++;const a=j/5,b=(j+1)/5,frac=j<1825?(target-WT[j])/(WT[j+1]-WT[j]||1e-9):0;o.push(Math.min(364.99,a+(b-a)*frac))}
+ R.jadwal=o}
 // ---- kamera: zoom dan putaran menurut waktu. Semua gerak halus dan putaran genap, kecuali pada zoom masuk dan keluar ----
 const ZOOMV=()=>R.wilayah==='G'?1.9:R.wilayah==='K'?2.6:2,halusV=x=>x*x*x*(x*(6*x-15)+10);
 const hariPada=f=>{const a=R.jadwal,x=Math.max(0,Math.min(1,f))*(a.length-1),i=Math.floor(x),n=a[i+1]??a[i];return Math.min(364.99,a[i]+(n-a[i])*(x-i))};
