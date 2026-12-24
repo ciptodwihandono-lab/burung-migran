@@ -708,7 +708,7 @@ function awc(){kotor=true;$('ketAwc').hidden=!$('awcOn').checked;const a=isiAwc(
  $('awcY').innerHTML=`<button data-t="-1" aria-pressed="${awcTahun<0}">Semua</button>`+v.map((n,t)=>`<button data-t="${t}" aria-pressed="${awcTahun===t}" aria-label="${Y[t]}, ${fmt(n)} ekor" title="${fmt(n)} ekor"><i style="height:${n?Math.max(2,n/mx*34).toFixed(1):0}px"></i>${Y[t]}</button>`).join('')}
 function pilih(slug,tulis){const s=D.spesies.find(s=>s.slug===slug)||D.spesies[0];
  if($('bandingOn').checked&&tulis){const i=dipilih.indexOf(s);if(i>=0){if(dipilih.length>1)dipilih.splice(i,1)}else{if(dipilih.length>3)dipilih.shift();dipilih.push(s)}sp=dipilih.at(-1)}else{sp=s;dipilih=[s]}
- if(tulis)try{history.replaceState(null,'','#'+sp.slug)}catch(e){}segar();if(typeof R!=='undefined'&&R.buka)jadwal()}
+ if(tulis)try{history.replaceState(null,'','#'+sp.slug)}catch(e){}segar();try{if(R.buka)jadwal()}catch(e){}}
 function lihat(m){mode=m;tandaW();muat(m);tipTutup();kotor=true;hitungKota()}
 const IK={p:'<svg width="18" height="20" aria-hidden="true"><path d="M3 1v18l15-9z" fill="currentColor"/></svg>',j:'<svg width="18" height="20" aria-hidden="true"><path d="M2 2h5v16H2zM11 2h5v16h-5z" fill="currentColor"/></svg>'};
 function setPutar(v){putar=v;$('waktu').classList.toggle('main',v);$('putar').innerHTML=v?IK.j:IK.p;$('putar').setAttribute('aria-label',v?'Jeda':'Putar')}
@@ -741,7 +741,7 @@ $('temuS').onclick=e=>{const b=e.target.closest('button');if(b){temuSemua=!!b.da
 $('gridOn').onchange=$('gridI').onchange=()=>{kotor=true};$('gridS').onclick=e=>{const b=e.target.closest('button');if(b){sistem=b.dataset.a;pilihanGrid()}};pilihanGrid();
 $('temuR').innerHTML=UK.map((r,i)=>`<span><b style="width:${2*r+1}px;height:${2*r+1}px"></b>${['1','10','100','1 rb','10 rb'][i]}</span>`).join('');$('awcS').onclick=e=>{const b=e.target.closest('button');if(b){awcSemua=!!b.dataset.a;tipTutup();awc()}};$('awcY').onclick=e=>{const b=e.target.closest('button');if(!b)return;awcTahun=+b.dataset.t;tipTutup();awc();$('awcY').children[awcTahun+1].focus()};
 $('awcR').innerHTML=RAWC.map((c,i)=>`<span style="text-align:left"><i style="background:${c}"></i>${['1','10','100','1 rb','10 rb'][i]}</span>`).join('');
-$('bandingOn').onchange=()=>{if(!$('bandingOn').checked)dipilih=[sp];segar();if(typeof R!=='undefined'&&R.buka)jadwal()};
+$('bandingOn').onchange=()=>{if(!$('bandingOn').checked)dipilih=[sp];segar();try{if(R.buka)jadwal()}catch(e){}};
 const setGaya=g=>{gaya=g;for(const b of $('dasarPilih').children)b.setAttribute('aria-pressed',b.dataset.d===g);dasarKotor=kotor=true;if(GLO?.rinci){GLO.q=antrianRinci(GLO);GLO.lihat=[]}};$('dasarPilih').onclick=e=>{if(e.target.dataset.d)setGaya(e.target.dataset.d)};
 const setLaju=v=>{laju=+v;for(const b of $('laju').children)b.setAttribute('aria-pressed',+b.dataset.v===laju)};// mode lambat tidak mempercepat masa sepi, kecuali tombolnya dinyalakan lagi
 $('laju').onclick=e=>{const v=+e.target.dataset.v;if(!v||v===laju)return;if(v<5||laju<5)$('sepi').setAttribute('aria-pressed',v>=5);setLaju(v)};
